@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMMC STRANGERS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#5c0707;--card:#fff8e8;--ink:#2b0505;--yel:#ffd60a}
+*{box-sizing:border-box}
+html{background:#3a0303}
+body{margin:0 auto;height:100dvh;display:flex;flex-direction:column;max-width:600px;background:radial-gradient(circle at 50% 20%,#8a1010,var(--bg) 70%);color:#fff;font:17px 'Hind Siliguri',sans-serif}
+header,form{display:flex;gap:8px;padding:10px 12px;align-items:center}
+header{border-bottom:3px solid var(--yel)}
+header img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+h1{flex:1;margin:0;font-size:19px;line-height:1.1}
+h1 span{display:block;color:var(--yel)}
+#log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+#log p{margin:0;padding:8px 14px;border-radius:16px;background:var(--card);color:var(--ink);align-self:flex-start;max-width:80%;overflow-wrap:anywhere}
+#log p.me{align-self:flex-end;background:var(--yel)}
+#log p.sys{align-self:center;background:none;color:#fff;font-size:14px;text-align:center}
+button,input{font:inherit;border:0;border-radius:12px;padding:10px 12px}
+button{background:var(--yel);color:var(--ink);font-weight:700}
+#rep{background:transparent;color:#fff;border:2px solid #fff}
+input{flex:1;min-width:0;background:#fff;color:var(--ink)}
+button:disabled,input:disabled{opacity:.5}
+
+:root{--gold:linear-gradient(135deg,#fff1b8,#f5c542 35%,#b8860b 65%,#ffe58a)}
+body{background:radial-gradient(circle at 50% 35%,#8c0f14,#4a0407 60%,#220102);border-inline:2px solid #d4a017}
+header{padding:14px 12px;border-bottom:2px solid transparent;border-image:var(--gold) 1;box-shadow:0 6px 24px #0008}
+header img{width:58px;height:58px;border:2px solid #f5c542;box-shadow:0 0 16px #f5c54299}
+h1{font:700 21px/1.1 'Cinzel',serif;color:#fff}
+h1 span{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{background:var(--gold);box-shadow:0 3px 12px #f5c54255;border-radius:999px}
+#rep{background:transparent;border:1px solid #f5c542;color:#ffe58a}
+#log{position:relative}
+#log::before{content:"✦ AMMC STRANGERS ✦";align-self:center;font:700 14px 'Cinzel',serif;color:#f5c542;letter-spacing:2px;padding:6px}
+#log p{border:1px solid #d4a017;box-shadow:0 4px 12px #0006}
+#log p.me{background:var(--gold)}
+#log p.sys{border:0;box-shadow:none;color:#ffe58a}
+form{border-top:1px solid #d4a01788}
+input{border:2px solid #d4a017;border-radius:999px;background:#fff8e8}
+#w{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:24px;background:#000b;z-index:5}
+#w>div{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:340px;padding:24px;text-align:center;border:2px solid #f5c542;border-radius:24px;background:radial-gradient(circle at top,#8c0f14,#2a0103);box-shadow:0 0 30px #f5c54266}
+#w img{width:100px;border-radius:50%;border:2px solid #f5c542}
+#w h2{margin:0;color:#ffe58a}#w p{margin:0}
+#no{background:none;box-shadow:none;color:#ffe58a}
+</style>
+</head>
+<body>
+<div id="w"><div><img src="logo.png" alt=""><h2>Welcome</h2><p>This chat is for ages 18+ only. Do not share personal information.</p><button id="yes">I am 18+, start chat</button><button id="no">Go back</button></div></div>
+<header><img src="logo.png" alt="AMMC Chronicles"><h1>AMMC <span>STRANGERS</span></h1><button id="rep" disabled>Report</button><button id="next">Start</button></header>
+<div id="log"></div>
+<form id="f"><input id="t" maxlength="500" placeholder="Type a message" autocomplete="off" disabled><button id="send" disabled>Send</button></form>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const s=io(),$=id=>document.getElementById(id);
+function add(text,cls=''){const p=document.createElement('p');p.textContent=text;p.className=cls;$('log').append(p);$('log').scrollTop=1e9}
+function on(v){$('t').disabled=$('send').disabled=$('rep').disabled=!v}
+function state(text,v){on(v);add(text,'sys')}
+$('next').onclick=()=>{let ok;try{ok=localStorage.ok}catch(e){}if(!ok&&!window.ok){$('w').style.display='flex';return}$('log').innerHTML='';$('next').textContent='Next';s.emit('find')};
+$('rep').onclick=()=>s.emit('report');
+$('f').onsubmit=e=>{e.preventDefault();const v=$('t').value.trim();if(!v||Date.now()-(window.last||0)<600)return;window.last=Date.now();s.emit('msg',v);add(v,'me');$('t').value=''};
+$('yes').onclick=()=>{window.ok=true;try{localStorage.ok=1}catch(e){}$('w').style.display='none';$('next').click()};
+$('no').onclick=()=>$('w').style.display='none';
+s.on('waiting',()=>state('Looking for someone…',false));
+s.on('matched',()=>state('Someone joined. Say hello!',true));
+s.on('msg',t=>add(t));
+s.on('left',()=>state('Your partner left. Tap "Next".',false));
+s.on('reported',()=>state('Reported. Chat closed.',false));
+s.on('blocked',()=>add('Links and phone numbers cannot be sent.','sys'));
+s.on('connect_error',e=>{if(e.message==='banned')return state('You are blocked for 24 hours.',false);});
+s.on('disconnect',()=>state('Disconnected.',false));
+</script>
+</body>
+</html>
