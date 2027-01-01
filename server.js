@@ -2,7 +2,8 @@ const express = require('express');
 const app = express();
 const http = require('http').createServer(app);
 const io = require('socket.io')(http, { maxHttpBufferSize: 4096 });
-app.use(express.static('public'));
+app.get('/', (q, r) => r.sendFile(__dirname + '/index.html'));
+app.get('/logo.png', (q, r) => r.sendFile(__dirname + '/logo.png'));
 
 let waiting = null;
 const reports = new Map(), banned = new Map();
