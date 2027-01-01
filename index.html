@@ -74,3 +74,9 @@ s.on('disconnect',()=>state('Disconnected.',false));
 </script>
 </body>
 </html>
+<script>
+const online = document.createElement('small');
+online.style.cssText = 'display:block;font:14px sans-serif;color:#7CFC90';
+document.querySelector('h1').append(online);
+s.on('count', n => online.textContent = '🟢 ' + n + ' online');
+</script>
