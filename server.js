@@ -50,3 +50,8 @@ io.on('connection', s => {
 });
 
 http.listen(process.env.PORT || 3000, () => console.log('running'));
+io.on('connection', s => {
+  const count = () => io.emit('count', io.engine.clientsCount);
+  count();
+  s.on('disconnect', () => setTimeout(count, 100));
+});
